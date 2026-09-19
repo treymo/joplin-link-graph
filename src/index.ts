@@ -220,6 +220,7 @@ async function fetchData() {
 
   return buildGraphData(notes, selectedNoteId, {
     nodeFontSize: await joplin.settings.value("SETTING_NODE_FONT_SIZE"),
+    labelMaxWidth: await joplin.settings.value("SETTING_LABEL_MAX_WIDTH"),
     nodeDistanceRatio:
       (await joplin.settings.value("SETTING_NODE_DISTANCE")) / 100.0,
     showLinkDirection,

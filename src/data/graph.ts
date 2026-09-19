@@ -20,6 +20,7 @@ export interface GraphData {
   edges: Edge[];
   currentNoteID: string | null;
   nodeFontSize: number;
+  labelMaxWidth: number;
   nodeDistanceRatio: number;
   showLinkDirection: boolean;
   graphIsSelectionBased: boolean; // maxDegree > 0
@@ -30,6 +31,7 @@ export interface GraphData {
  */
 export interface DisplaySettings {
   nodeFontSize: number;
+  labelMaxWidth: number;
   nodeDistanceRatio: number;
   showLinkDirection: boolean;
   graphIsSelectionBased: boolean;

@@ -52,6 +52,32 @@ function minimalDistanceOfLink(link) {
   );
 }
 
+let labelCanvas;
+
+// Break a title into lines that fit within maxWidth, measured with the
+// label's own font so the wrap matches what is actually rendered.
+function wrapTitle(title, maxWidth, font) {
+  if (!title) return [""];
+  if (typeof maxWidth !== "number" || maxWidth <= 0) return [title];
+  if (!labelCanvas) labelCanvas = document.createElement("canvas");
+  const ctx = labelCanvas.getContext("2d");
+  ctx.font = font;
+  const words = title.split(/\s+/);
+  const lines = [];
+  let line = "";
+  for (const word of words) {
+    const candidate = line ? line + " " + word : word;
+    if (line && ctx.measureText(candidate).width > maxWidth) {
+      lines.push(line);
+      line = word;
+    } else {
+      line = candidate;
+    }
+  }
+  if (line) lines.push(line);
+  return lines.length ? lines : [""];
+}
+
 function setMaxDistanceSetting(newVal) {
   // will automically trigger ui update of graph
   return webviewApi.postMessage({
@@ -381,9 +407,6 @@ function updateGraph(data) {
       return domNodeLabelId(d.id, false);
     })
     .attr("font-size", data.nodeFontSize + "px")
-    .text(function (d) {
-      return d.title;
-    })
     .attr("x", (d) => (d.id === data.currentNoteID ? 20 : 14))
     .attr("y", 5);
 
@@ -395,6 +418,25 @@ function updateGraph(data) {
       );
     });
   }
+
+  // Wrap the title into multiple lines so long labels break at the
+  // configured width instead of stretching out and overlapping neighbours.
+  // The distance classes are set first so the wrap is measured with the
+  // font that is actually rendered for this node.
+  nodeLabel.each(function (d) {
+    const labelX = d.id === data.currentNoteID ? 20 : 14;
+    const computed = window.getComputedStyle(this);
+    const fontSize = parseFloat(computed.fontSize);
+    const lines = wrapTitle(d.title, data.labelMaxWidth, computed.font);
+    d3.select(this)
+      .selectAll("tspan")
+      .data(lines)
+      .enter()
+      .append("tspan")
+      .text((line) => line)
+      .attr("x", labelX)
+      .attr("dy", (_line, i) => (i === 0 ? null : fontSize * 1.25));
+  });
 
   //  update simulation nodes, links, and alpha
   simulation.nodes(data.nodes).on("tick", ticked);
