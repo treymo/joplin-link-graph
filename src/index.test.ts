@@ -10,7 +10,7 @@ const SETTINGS = {
   SETTING_NOTE_TITLES_TO_EXCLUDE_FROM_BACKLINKS: "",
   SETTING_SHOW_LINK_DIRECTION: false,
   SETTING_NODE_FONT_SIZE: 20,
-  SETTING_LABEL_MAX_WIDTH: 0,
+  SETTING_NODE_LABEL_MAX_WIDTH: 120,
   SETTING_NODE_DISTANCE: 100,
 };
 
@@ -146,6 +146,7 @@ describe("the update message", () => {
     });
 
     expect(response.data.nodes.map((node) => node.title)).toEqual(["A", "B"]);
+    expect(response.data.nodeLabelMaxWidth).toEqual(120);
 
     await stub.captured.panelMessageHandler({ name: "poll" });
     let modelChange;

@@ -4,7 +4,7 @@ import { Note } from "./types";
 
 const display: DisplaySettings = {
   nodeFontSize: 20,
-  labelMaxWidth: 0,
+  nodeLabelMaxWidth: 0,
   nodeDistanceRatio: 1,
   showLinkDirection: false,
   graphIsSelectionBased: false,
@@ -65,13 +65,13 @@ describe("buildGraphData", () => {
       ...display,
       graphIsSelectionBased: true,
       nodeFontSize: 14,
-      labelMaxWidth: 120,
+      nodeLabelMaxWidth: 120,
     });
     expect(data).toMatchObject({
       currentNoteID: "a",
       graphIsSelectionBased: true,
       nodeFontSize: 14,
-      labelMaxWidth: 120,
+      nodeLabelMaxWidth: 120,
     });
   });
 });
