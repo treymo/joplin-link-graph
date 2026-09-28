@@ -1,5 +1,6 @@
 import * as d3 from "d3";
 import * as userInput from "./user-input.js"
+import { wrapTitle } from "./wrap-title.js";
 
 function poll() {
   webviewApi.postMessage({ name: "poll" }).then((event) => {
@@ -51,6 +52,8 @@ function minimalDistanceOfLink(link) {
     link.targetDistanceToCurrentNode
   );
 }
+
+let labelCanvas;
 
 function setMaxDistanceSetting(newVal) {
   // will automically trigger ui update of graph
@@ -171,22 +174,18 @@ function buildGraph(data) {
 function fitGraphToPanel(nodes) {
   if (!nodes.length) return;
 
-  const labelAllowance = 160;
-  const minX = d3.min(nodes, (d) => d.x);
-  const maxX = d3.max(nodes, (d) => d.x) + labelAllowance;
-  const minY = d3.min(nodes, (d) => d.y);
-  const maxY = d3.max(nodes, (d) => d.y);
-  const graphWidth = maxX - minX;
-  const graphHeight = maxY - minY;
+  // Node centers leave out the labels, which extend right of each node and,
+  // once wrapped, below it.
+  const bounds = svg.select(".nodes").node().getBBox();
 
-  const widthScale = graphWidth > 0 ? width / graphWidth : 1;
-  const heightScale = graphHeight > 0 ? height / graphHeight : 1;
+  const widthScale = bounds.width > 0 ? width / bounds.width : 1;
+  const heightScale = bounds.height > 0 ? height / bounds.height : 1;
   // zoomHandler declares scaleExtent([0.1, 10]), and zoom.transform skips that
   // clamp, so a scale below the floor would leave the behaviour outside its own
   // extent and jump on the next manual zoom.
   const scale = Math.max(0.1, Math.min(1, widthScale, heightScale));
-  const translateX = width / 2 - scale * (minX + graphWidth / 2);
-  const translateY = height / 2 - scale * (minY + graphHeight / 2);
+  const translateX = width / 2 - scale * (bounds.x + bounds.width / 2);
+  const translateY = height / 2 - scale * (bounds.y + bounds.height / 2);
 
   zoomHandler.transform(
     d3.select("#note_graph > svg"),
@@ -381,9 +380,6 @@ function updateGraph(data) {
       return domNodeLabelId(d.id, false);
     })
     .attr("font-size", data.nodeFontSize + "px")
-    .text(function (d) {
-      return d.title;
-    })
     .attr("x", (d) => (d.id === data.currentNoteID ? 20 : 14))
     .attr("y", 5);
 
@@ -395,6 +391,40 @@ function updateGraph(data) {
       );
     });
   }
+
+  // Wrap the title into multiple lines so long labels break at the
+  // configured width instead of stretching out and overlapping neighbours.
+  // The distance classes are set first so the wrap is measured with the
+  // font that is actually rendered for this node.
+  nodeLabel.each(function (d) {
+    const labelX = d.id === data.currentNoteID ? 20 : 14;
+    let lines = [d.title || ""];
+    let lineHeight = 0;
+    if (data.nodeLabelMaxWidth > 0) {
+      const { fontStyle, fontWeight, fontSize, fontFamily } =
+        window.getComputedStyle(this);
+      if (!labelCanvas) labelCanvas = document.createElement("canvas");
+      const context = labelCanvas.getContext("2d");
+      // The computed font shorthand is "" whenever a longhand such as
+      // font-variant-numeric cannot be written in it, and canvas ignores "":
+      // https://drafts.csswg.org/cssom/#serialize-a-css-value
+      context.font = `${fontStyle} ${fontWeight} ${fontSize} ${fontFamily}`;
+      lines = wrapTitle(
+        d.title,
+        data.nodeLabelMaxWidth,
+        (text) => context.measureText(text).width
+      );
+      lineHeight = parseFloat(fontSize) * 1.25;
+    }
+    d3.select(this)
+      .selectAll("tspan")
+      .data(lines)
+      .enter()
+      .append("tspan")
+      .text((line) => line)
+      .attr("x", labelX)
+      .attr("dy", (_line, i) => (i === 0 ? null : lineHeight));
+  });
 
   //  update simulation nodes, links, and alpha
   simulation.nodes(data.nodes).on("tick", ticked);

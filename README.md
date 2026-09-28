@@ -36,6 +36,7 @@ distance** slider at the top of the panel sets the value, from 0 to 5.
 ## Settings in Tools > Options > Graph UI
 
 - **Size of the node label font** sets the size of the note title drawn beside each node.
+- **Max width of node labels before line breaking** sets the width at which a note title wraps onto a new line. 0 keeps every title on one line.
 - **Distance between nodes** sets the resting length of every edge, so a larger value spreads the graph out.
 - **Max nodes in graph** caps the number of notes drawn. The most recent notes take priority.
 - **Should notes in the filtered notebooks be included or excluded?** decides whether the notebook list names what the graph draws or what it omits.

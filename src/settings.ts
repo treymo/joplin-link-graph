@@ -2,6 +2,7 @@ import joplin from "api";
 import { SettingItemType } from "api/types";
 
 const DEFAULT_NODE_FONT_SIZE = 20;
+const DEFAULT_NODE_LABEL_MAX_WIDTH = 0;
 const DEFAULT_MAX_NOTES = 700;
 const DEFAULT_MAX_DEGREE = 0;
 const DEFAULT_INCLUDE_BACKLINKS = false;
@@ -23,6 +24,16 @@ export async function registerSettings() {
       public: true,
       label: "Size of the node label font",
       description: "Font size for the label of nodes on the graph..",
+    },
+    SETTING_NODE_LABEL_MAX_WIDTH: {
+      value: DEFAULT_NODE_LABEL_MAX_WIDTH,
+      type: SettingItemType.Int,
+      minimum: 0,
+      section: sectionName,
+      public: true,
+      label: "Max width of node labels before line breaking",
+      description:
+        "Maximum width in pixels for a node title before it breaks onto a new line. Use 0 to disable line breaking.",
     },
     SETTING_NODE_DISTANCE: {
       value: 100,
