@@ -1,5 +1,6 @@
 import * as d3 from "d3";
 import * as userInput from "./user-input.js"
+import { tagTooltipHtml } from "./tag-tooltip.js";
 
 function poll() {
   webviewApi.postMessage({ name: "poll" }).then((event) => {
@@ -303,14 +304,7 @@ function updateGraph(data) {
     if (tags.length === 0) return;
     const rect = d3.select(nodeSelector).node().getBoundingClientRect();
     tooltip.classed("hidden", false);
-    tooltip.html(
-      tags
-        .map(
-          ({ id, title }) =>
-            `<div data-tag-id="${id}" class="node-hover-tag">${title}</div>`
-        )
-        .join(" ")
-    );
+    tooltip.html(tagTooltipHtml(tags));
     // center tooltip text at bottom of circle
     // (Note: CSS tranform translate does not work with flex:wrap)
     const leftPos =
