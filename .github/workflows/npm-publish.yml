@@ -17,17 +17,24 @@ jobs:
           node-version: 22
       - run: npm ci
       - run: npm test
+      - run: npm pack
+      - uses: actions/upload-artifact@v4
+        with:
+          name: package
+          path: '*.tgz'
 
+  # Dependency code runs only in the build job, so it never shares a runner with NODE_AUTH_TOKEN.
   publish-npm:
     needs: build
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           registry-url: https://registry.npmjs.org/
-      - run: npm ci
-      - run: npm publish
+      - uses: actions/download-artifact@v4
+        with:
+          name: package
+      - run: npm publish ./*.tgz
         env:
           NODE_AUTH_TOKEN: ${{secrets.npm_token}}
